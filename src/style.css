@@ -1,0 +1,59 @@
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+#hint {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgb(20 24 32 / 0.75);
+  color: #fff;
+  font: 15px/1.4 system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+#hint[hidden] {
+  display: none;
+}
+
+#title {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#title img,
+#title canvas {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+}
+
+#title img {
+  top: 4%;
+}
+
+#title canvas {
+  top: 76%;
+  animation: blink 1.2s steps(1) infinite;
+}
+
+@keyframes blink {
+  65% {
+    opacity: 0;
+  }
+}
