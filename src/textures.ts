@@ -165,11 +165,6 @@ export function createEarthTexture(): THREE.CanvasTexture {
     context.stroke()
   }
 
-  context.fillStyle = '#c2a566'
-  context.beginPath()
-  context.ellipse(toX(12), toY(23), 14, 4, 0, 0, Math.PI * 2)
-  context.fill()
-
   context.fillStyle = '#f4f8fb'
   context.fillRect(0, 0, width, toY(80))
   context.fillRect(0, toY(-72), width, height)
