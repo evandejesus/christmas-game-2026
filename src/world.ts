@@ -7,7 +7,7 @@ import { createEarthTexture, createMoonTexture, seededRandom } from './textures.
 const SURFACE_SEGMENT = 2
 /** Metres covered by one repeat of the moon texture. */
 const SURFACE_TILE = 60
-const EARTH_RADIUS = 9
+const EARTH_RADIUS = 150
 const STAR_DISTANCE = 900
 const STAR_COUNT = 1200
 /** Metres from the player that shadows reach. Beyond this the ground is mostly over the horizon. */
