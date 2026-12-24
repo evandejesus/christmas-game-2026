@@ -56,10 +56,10 @@ export class Avatar {
     this.stride += speed * ARM_RADIANS_PER_METRE * dt
 
     const run = Math.min(1, speed / config.player.moveSpeed)
-    // const targetSwing = grounded ? Math.sin(this.stride) * run * MAX_ARM_SWING : 0
-    // this.swing = THREE.MathUtils.damp(this.swing, targetSwing, 20, dt)
-    // this.leftArm.rotation.x = -this.swing
-    // this.rightArm.rotation.x = this.swing
+    const targetSwing = grounded ? Math.sin(this.stride) * run * MAX_ARM_SWING : 0
+    this.swing = THREE.MathUtils.damp(this.swing, targetSwing, 20, dt)
+    this.leftArm.rotation.x = 0
+    this.rightArm.rotation.x = 0
 
     this.figure.position.y = Math.sin(this.time * 2.5) * HOVER_BOB
     this.figure.rotation.x = THREE.MathUtils.damp(this.figure.rotation.x, -run * MAX_LEAN, 10, dt)
