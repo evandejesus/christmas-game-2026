@@ -90,17 +90,14 @@ export const config = {
     toneVolume: 0.2,
     /** Keep this below chatterTeeth.caughtTime, so Clack hasn't run off when it ends. */
     duration: 5,
+    /** Seconds before "Merry Christmas Sam" appears over the teeth, the first time only. */
+    greetingAfter: 3,
     /** Fast full-screen flicker can trigger seizures, so keep this under 3. */
     bitesPerSecond: 2.5,
     /** How far the mouth opens. */
     mouthOpening: 0.75,
     /** How hard the screen shakes. 0 turns it off. */
     shake: 0,
-  },
-
-  title: {
-    /** Seconds before the Japanese title changes to the English one. */
-    englishAfter: 3,
   },
 
   dialog: {

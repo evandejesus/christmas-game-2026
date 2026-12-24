@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import greetingUrl from './assets/title-english.png'
 import glassBreakUrl from './assets/minecraft-glass-break.mp3'
 import './style.css'
 import { FollowCamera } from './camera.ts'
@@ -12,6 +13,7 @@ import { Player } from './player.ts'
 import { RetroRenderer } from './retro.ts'
 import { SoundEffect, createTone } from './soundEffect.ts'
 import { SpeechBubble } from './speechBubble.ts'
+import { TitleImage } from './titleImage.ts'
 import { TitleScreen } from './titleScreen.ts'
 import { World } from './world.ts'
 
@@ -38,6 +40,10 @@ world.scene.add(playerBubble.object, chatterTeethBubble.object)
 
 const jumpscare = new Jumpscare()
 const title = new TitleScreen()
+const greeting = new TitleImage(greetingUrl, 'Merry Christmas Sam', 338)
+greeting.element.id = 'greeting'
+greeting.element.hidden = true
+document.body.append(greeting.element)
 chatterTeeth.taunt(Infinity)
 
 function startOpening() {
@@ -76,6 +82,7 @@ function resize() {
   followCamera.resize(retro.canvas.width, retro.canvas.height)
   jumpscare.resize(retro.canvas.width, retro.canvas.height)
   title.resize(retro.canvas)
+  greeting.resize(retro.canvas)
 }
 window.addEventListener('resize', resize)
 resize()
@@ -85,7 +92,6 @@ retro.start([{ scene: world.scene, camera: followCamera.camera }, jumpscare], (t
   const dt = Math.min((time - (previousTime ?? time)) / 1000, MAX_STEP)
   previousTime = time
 
-  title.update(dt)
   followCamera.look(input.consumeLook())
   if (input.consumeSkip()) {
     if (title.active) startOpening()
@@ -104,6 +110,7 @@ retro.start([{ scene: world.scene, camera: followCamera.camera }, jumpscare], (t
   playerBubble.update(dt, followCamera.camera, retro.canvas)
   chatterTeethBubble.update(dt, followCamera.camera, retro.canvas)
   jumpscare.update(dt)
+  greeting.element.hidden = !jumpscare.showsGreeting
   hint.hidden = document.pointerLockElement !== null || jumpscare.active || title.active
   if (jumpscare.active) retro.render(jumpscare.scene, jumpscare.camera)
   else retro.render(world.scene, followCamera.camera)

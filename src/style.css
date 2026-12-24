@@ -52,6 +52,15 @@ canvas {
   animation: blink 1.2s steps(1) infinite;
 }
 
+#greeting {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 @keyframes blink {
   65% {
     opacity: 0;

@@ -15,6 +15,7 @@ export class Jumpscare {
   readonly camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 10)
   private model = new TeethModel((color) => new THREE.MeshLambertMaterial({ color }))
   private elapsed = Infinity
+  private scares = 0
 
   constructor() {
     this.scene.background = new THREE.Color(0x000000)
@@ -29,8 +30,14 @@ export class Jumpscare {
     return this.elapsed < config.jumpscare.duration
   }
 
+  /** Only the first scare has the greeting. */
+  get showsGreeting(): boolean {
+    return this.active && this.scares === 1 && this.elapsed >= config.jumpscare.greetingAfter
+  }
+
   start() {
     this.elapsed = 0
+    this.scares++
   }
 
   update(dt: number) {
