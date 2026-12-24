@@ -83,19 +83,19 @@ export const config = {
   /** The giant teeth that fill the screen when Clack is caught. */
   jumpscare: {
     /** Loudness of the breaking glass, from 0 (silent) to 1. */
-    volume: 0.8,
+    volume: 1,
     /** Pitch in hertz of the ringing that comes with the glass. It fades out over the duration. */
-    tonePitch: 7000,
+    tonePitch: 4000,
     /** High tones are harsh on the ears, so raise this gently. Goes from 0 (silent) to 1. */
-    toneVolume: 0.2,
+    toneVolume: 0.35,
     /** Keep this below chatterTeeth.caughtTime, so Clack hasn't run off when it ends. */
     duration: 5,
     /** Seconds before "Merry Christmas Sam" appears over the teeth, the first time only. */
     greetingAfter: 3,
     /** Fast full-screen flicker can trigger seizures, so keep this under 3. */
-    bitesPerSecond: 2.5,
+    bitesPerSecond: 2.8,
     /** How far the mouth opens. */
-    mouthOpening: 0.75,
+    mouthOpening: 0.8,
     /** How hard the screen shakes. 0 turns it off. */
     shake: 0,
   },
