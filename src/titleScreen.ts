@@ -1,22 +1,25 @@
+import englishUrl from './assets/title-english.png'
 import titleUrl from './assets/title.png'
+import { config } from './config.ts'
 import { GLYPH_HEIGHT, GLYPH_WIDTH, drawGlyph, toFontText } from './pixelFont.ts'
 
-/** Size of title.png in game pixels. */
+/** Width of both title images in game pixels. */
 const TITLE_WIDTH = 330
 const PROMPT = 'Press Enter'
 const PROMPT_SCALE = 2
 
-/** The title and a blinking prompt, laid over the game until dismissed. */
+/** The title, first in Japanese and then in English, over a blinking prompt. Shows until dismissed. */
 export class TitleScreen {
   private element = document.createElement('div')
-  private title = new Image()
+  private japanese = createTitle(titleUrl, 'Teeth Chase. Merry Christmas Sam')
+  private english = createTitle(englishUrl, 'Merry Christmas Sam')
+  private elapsed = 0
   private prompt = createPrompt()
 
   constructor() {
     this.element.id = 'title'
-    this.title.src = titleUrl
-    this.title.alt = 'Teeth Chase. Merry Christmas Sam'
-    this.element.append(this.title, this.prompt)
+    this.english.hidden = true
+    this.element.append(this.japanese, this.english, this.prompt)
     document.body.append(this.element)
   }
 
@@ -28,13 +31,28 @@ export class TitleScreen {
     this.element.remove()
   }
 
+  update(dt: number) {
+    if (!this.active) return
+    this.elapsed += dt
+    const showEnglish = this.elapsed >= config.title.englishAfter
+    this.japanese.hidden = showEnglish
+    this.english.hidden = !showEnglish
+  }
+
   /** Matches the title's pixels to the game's, shrinking to fit narrow windows. */
   resize(gameCanvas: HTMLCanvasElement) {
     const gamePixel = parseFloat(gameCanvas.style.width) / gameCanvas.width
     const pixel = Math.min(gamePixel, (window.innerWidth * 0.94) / TITLE_WIDTH)
-    this.title.style.width = `${TITLE_WIDTH * pixel}px`
+    for (const title of [this.japanese, this.english]) title.style.width = `${TITLE_WIDTH * pixel}px`
     this.prompt.style.width = `${this.prompt.width * pixel}px`
   }
+}
+
+function createTitle(url: string, description: string): HTMLImageElement {
+  const image = new Image()
+  image.src = url
+  image.alt = description
+  return image
 }
 
 function createPrompt(): HTMLCanvasElement {

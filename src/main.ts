@@ -85,6 +85,7 @@ retro.start([{ scene: world.scene, camera: followCamera.camera }, jumpscare], (t
   const dt = Math.min((time - (previousTime ?? time)) / 1000, MAX_STEP)
   previousTime = time
 
+  title.update(dt)
   followCamera.look(input.consumeLook())
   if (input.consumeSkip()) {
     if (title.active) startOpening()

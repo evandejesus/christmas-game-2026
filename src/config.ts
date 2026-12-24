@@ -98,6 +98,11 @@ export const config = {
     shake: 0,
   },
 
+  title: {
+    /** Seconds before the Japanese title changes to the English one. */
+    englishAfter: 3,
+  },
+
   dialog: {
     /** Characters per line before a word bubble wraps. */
     maxLineLength: 22,
