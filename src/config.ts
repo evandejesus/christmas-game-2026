@@ -49,7 +49,7 @@ export const config = {
     moveSpeed: 2.2,
     turnSharpness: 4,
     /** Running speed. Keep it a little below the player's moveSpeed so Clack can be caught. */
-    fleeSpeed: 3.1,
+    fleeSpeed: 5,
     fleeTurnSharpness: 10,
     /** Clack runs when the player is closer than this... */
     fleeDistance: 8,
