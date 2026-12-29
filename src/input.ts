@@ -1,13 +1,14 @@
-const GAME_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'])
+const GAME_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'])
 
 export class Input {
-  /** While true, movement and jump keys are ignored. Looking around still works. */
+  /** While true, movement keys are ignored. Looking around still works. */
   movementLocked = false
   private held = new Set<string>()
-  private jumpQueued = false
   private skipQueued = false
   private lookX = 0
   private lookY = 0
+  private touchRight = 0
+  private touchForward = 0
 
   /** Clicking lookSurface captures the pointer so its movement can steer the camera. */
   constructor(target: Window, lookSurface: HTMLElement) {
@@ -31,19 +32,14 @@ export class Input {
 
   /** Strafe axis: -1 is left, 1 is right. */
   get right(): number {
-    return this.axis('ArrowLeft', 'ArrowRight')
+    if (this.movementLocked) return 0
+    return clamp(this.axis('ArrowLeft', 'ArrowRight') + this.touchRight)
   }
 
   /** Forward axis: -1 is backward, 1 is forward. */
   get forward(): number {
-    return this.axis('ArrowDown', 'ArrowUp')
-  }
-
-  /** Returns true once per press of the jump key. */
-  consumeJump(): boolean {
-    const queued = this.jumpQueued
-    this.jumpQueued = false
-    return queued && !this.movementLocked
+    if (this.movementLocked) return 0
+    return clamp(this.axis('ArrowDown', 'ArrowUp') + this.touchForward)
   }
 
   /** Returns true once per press of Enter. */
@@ -61,6 +57,23 @@ export class Input {
     return look
   }
 
+  /** Sets the virtual joystick's axes, each from -1 to 1. Used by touch controls. */
+  setTouchMove(right: number, forward: number) {
+    this.touchRight = right
+    this.touchForward = forward
+  }
+
+  /** Adds to the pending look movement, in the same units as mouse movement. */
+  addLook(x: number, y: number) {
+    this.lookX += x
+    this.lookY += y
+  }
+
+  /** Queues a skip, as if Enter had been pressed. Used by touch taps. */
+  queueSkip() {
+    this.skipQueued = true
+  }
+
   private axis(negative: string, positive: string): number {
     if (this.movementLocked) return 0
     return Number(this.held.has(positive)) - Number(this.held.has(negative))
@@ -75,13 +88,18 @@ export class Input {
     if (!GAME_KEYS.has(event.code)) return
     event.preventDefault()
     this.held.add(event.code)
-    if (event.code === 'Space' && !event.repeat) this.jumpQueued = true
-    if (event.code === 'Enter' && !event.repeat) this.skipQueued = true
+    if (event.code === 'Enter' && !event.repeat) this.queueSkip()
   }
 
   private reset() {
     this.held.clear()
-    this.jumpQueued = false
     this.skipQueued = false
+    this.touchRight = 0
+    this.touchForward = 0
   }
+}
+
+/** Clamps to -1..1, so keyboard and touch input added together can't overshoot. */
+function clamp(value: number): number {
+  return Math.min(1, Math.max(-1, value))
 }

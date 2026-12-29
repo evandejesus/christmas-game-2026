@@ -1,9 +1,10 @@
 import titleUrl from './assets/title.png'
 import { GLYPH_HEIGHT, GLYPH_WIDTH, drawGlyph, toFontText } from './pixelFont.ts'
 import { TitleImage } from './titleImage.ts'
+import { isTouchDevice } from './touchControls.ts'
 
 const TITLE_WIDTH = 330
-const PROMPT = 'Press Enter'
+const PROMPT = isTouchDevice() ? 'Tap to start' : 'Press Enter'
 const PROMPT_SCALE = 2
 
 /** The title and a blinking prompt, laid over the game until dismissed. */

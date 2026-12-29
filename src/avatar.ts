@@ -51,12 +51,12 @@ export class Avatar {
     this.object.add(this.figure)
   }
 
-  animate(dt: number, speed: number, grounded: boolean) {
+  animate(dt: number, speed: number) {
     this.time += dt
     this.stride += speed * ARM_RADIANS_PER_METRE * dt
 
     const run = Math.min(1, speed / config.player.moveSpeed)
-    const targetSwing = grounded ? Math.sin(this.stride) * run * MAX_ARM_SWING : 0
+    const targetSwing = Math.sin(this.stride) * run * MAX_ARM_SWING
     this.swing = THREE.MathUtils.damp(this.swing, targetSwing, 20, dt)
     this.leftArm.rotation.x = 0
     this.rightArm.rotation.x = 0

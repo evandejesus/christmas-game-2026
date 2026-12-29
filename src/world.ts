@@ -14,6 +14,16 @@ const STAR_COUNT = 1200
 const SHADOW_REACH = 24
 const SHADOW_MAP_SIZE = 2048
 
+/**
+ * Direction the sunlight travels from, shared by the light and the sun's disc in the sky so the
+ * two always agree: shadows fall away from wherever the sun appears to be. Kept under about 35
+ * degrees of elevation, the most the follow camera's pitch limit ever points at, or the sun would
+ * sit in a patch of sky nobody can ever look at.
+ */
+const SUN_OFFSET = new THREE.Vector3(30, 21, 20)
+const SUN_DISTANCE = 750
+const SUN_RADIUS = 45
+
 export class World {
   readonly scene = new THREE.Scene()
   private sun = new Sun()
@@ -27,6 +37,7 @@ export class World {
       createSurface(playerPosition),
       createStars(),
       createEarth(),
+      createSun(),
       new THREE.HemisphereLight(0xcdd8f0, 0x8a8a92, 1.3),
       this.sun.light,
       this.sun.light.target,
@@ -103,10 +114,21 @@ function createEarth(): THREE.Group {
   return earth
 }
 
+/** The sun's disc, fixed in the sky like the stars so it doesn't shift as the player walks. */
+function createSun(): THREE.Mesh {
+  const sun = new THREE.Mesh(
+    new THREE.SphereGeometry(SUN_RADIUS, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xfff6d2 }),
+  )
+  sun.position.copy(SUN_OFFSET).normalize().multiplyScalar(SUN_DISTANCE)
+  sun.frustumCulled = false
+  return sun
+}
+
 /** Sunlight whose shadow map covers only the area around the player, to keep shadows sharp. */
 class Sun {
   readonly light = new THREE.DirectionalLight(0xfffaf0, 3)
-  private offset = new THREE.Vector3(30, 50, 20)
+  private offset = SUN_OFFSET
   private toWorld = new THREE.Quaternion()
   private toLight = new THREE.Quaternion()
 

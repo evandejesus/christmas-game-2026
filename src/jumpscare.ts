@@ -1,9 +1,12 @@
 import * as THREE from 'three'
 import { config } from './config.ts'
 import { TeethModel } from './teethModel.ts'
+import { isTouchDevice } from './touchControls.ts'
 
 const FOV = 45
 const DISTANCE = 1.05
+/** On phones the screen is narrow and portrait, so the teeth are backed off to keep them on screen. */
+const TOUCH_DISTANCE_SCALE = 1.45
 /** Height of the middle of the open mouth. */
 const MOUTH_Y = 0.53
 /** Screen shape the model fills without stretching. Wider windows widen the grin to match. */
@@ -14,6 +17,7 @@ export class Jumpscare {
   readonly scene = new THREE.Scene()
   readonly camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 10)
   private model = new TeethModel((color) => new THREE.MeshLambertMaterial({ color }))
+  private distance = DISTANCE * (isTouchDevice() ? TOUCH_DISTANCE_SCALE : 1)
   private elapsed = Infinity
   private scares = 0
 
@@ -49,7 +53,7 @@ export class Jumpscare {
     this.camera.position.set(
       Math.sin(this.elapsed * 71) * shake,
       MOUTH_Y + Math.sin(this.elapsed * 97) * shake,
-      -DISTANCE,
+      -this.distance,
     )
     this.elapsed += dt
   }

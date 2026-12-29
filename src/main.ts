@@ -15,9 +15,12 @@ import { SoundEffect, createTone } from './soundEffect.ts'
 import { SpeechBubble } from './speechBubble.ts'
 import { TitleImage } from './titleImage.ts'
 import { TitleScreen } from './titleScreen.ts'
+import { isTouchDevice, TouchControls } from './touchControls.ts'
 import { World } from './world.ts'
 
-const OPENING_LINES = ['catch me', 'use the arrow keys to move']
+const OPENING_LINES = isTouchDevice()
+  ? ['catch me', 'left side: drag to move', 'right side: drag to look']
+  : ['catch me', 'use the arrow keys to move']
 
 /** Caps the step after a stall, such as a backgrounded tab, so the player doesn't leap. */
 const MAX_STEP = 0.05
@@ -26,6 +29,7 @@ const retro = new RetroRenderer()
 document.querySelector<HTMLDivElement>('#app')!.append(retro.canvas)
 
 const input = new Input(window, retro.canvas)
+const touchControls = isTouchDevice() ? new TouchControls(input, retro.canvas) : null
 const player = new Player()
 const world = new World(player.position)
 const followCamera = new FollowCamera(player.position)
@@ -66,8 +70,11 @@ chatterTeeth.onCaught = () => {
   ringing.play()
 }
 
-// Browsers keep sound off until the page is clicked or a key is pressed.
-for (const type of ['pointerdown', 'keydown']) {
+// Browsers keep sound off until the page is clicked or a key is pressed. iOS Safari's unlock
+// heuristic doesn't reliably honour 'pointerdown', so the first tap on a touch device could fail
+// to resume the context, leaving the opening line silent until a later, differently-typed gesture
+// (such as the tap that advances to the next line) happened to succeed instead.
+for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) {
   window.addEventListener(type, () => void listener.context.resume())
 }
 document.addEventListener('visibilitychange', () => {
@@ -76,6 +83,7 @@ document.addEventListener('visibilitychange', () => {
 })
 
 const hint = document.querySelector<HTMLDivElement>('#hint')!
+if (touchControls) hint.textContent = 'Drag left to move · drag right to look around'
 
 function resize() {
   retro.resize(window.innerWidth, window.innerHeight)
@@ -85,6 +93,8 @@ function resize() {
   greeting.resize(retro.canvas)
 }
 window.addEventListener('resize', resize)
+// iOS Safari resizes the visual viewport, not the window, when its toolbar hides or shows.
+window.visualViewport?.addEventListener('resize', resize)
 resize()
 
 let previousTime: number | undefined
@@ -111,7 +121,8 @@ retro.start([{ scene: world.scene, camera: followCamera.camera }, jumpscare], (t
   chatterTeethBubble.update(dt, followCamera.camera, retro.canvas)
   jumpscare.update(dt)
   greeting.element.hidden = !jumpscare.showsGreeting
-  hint.hidden = document.pointerLockElement !== null || jumpscare.active || title.active
+  const engaged = touchControls ? touchControls.hasEngaged : document.pointerLockElement !== null
+  hint.hidden = engaged || jumpscare.active || title.active
   if (jumpscare.active) retro.render(jumpscare.scene, jumpscare.camera)
   else retro.render(world.scene, followCamera.camera)
 })

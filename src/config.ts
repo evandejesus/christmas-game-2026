@@ -11,15 +11,8 @@ export const config = {
     acceleration: 45,
     /** How quickly the player stops when no key is held. */
     deceleration: 55,
-    /** Fraction of acceleration and deceleration available while airborne (0 to 1). */
-    airControl: 0.35,
     /** Higher turns to face the movement direction faster. */
     turnSharpness: 14,
-
-    /** Peak height of a jump. */
-    jumpHeight: 1.6,
-    /** Higher makes jumps snappier without changing how high they go. */
-    gravity: 25,
   },
 
   camera: {
